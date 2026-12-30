@@ -17,6 +17,10 @@ node scripts/preview.js
 
 Visit http://127.0.0.1:8792 and /stats. Local totals reset when the preview stops. Rebuild and restart after changes. The build bundles web/ into one dependency-free Worker. Deploy the Worker with the DB binding and apply drizzle/ migrations in order. Sites deployment uses .openai/hosting.json. GitHub pushes alone do not deploy.
 
+## Netlify
+
+netlify.toml builds the page into dist/public and serves /api/* from netlify/functions/api.js. It runs the same Worker code, with Netlify Blobs in place of D1 (netlify/blob-db.js), so there is no database to set up. Netlify data is separate from D1 data.
+
 ## Participation
 
 The dashboard is visible to anyone with access to the site. An anonymous random browser identifier in local storage and three yes/no flags in D1 allow deduplicated all-time counts. The first page load counts an open. The first letter or number entered in the answer field counts as writing even if later deleted. Stopping a recording and reaching review count separately. Analytics requests carry only the browser ID and activity name. Shared prompts use URL fragments. Do not put secrets in links.

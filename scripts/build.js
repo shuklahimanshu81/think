@@ -1,4 +1,4 @@
-import { readFileSync as read, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync as read, writeFileSync } from "node:fs";
 let html = read("web/index.html", "utf8");
 html = html.replace(
   /<link rel="stylesheet" href="site.css"\s*\/?>/,
@@ -15,4 +15,10 @@ writeFileSync(
     JSON.stringify(html) +
     ";\n" +
     read("worker/index.js", "utf8"),
+);
+// Static copy of the page for Netlify, which has no signed-in visitor scope.
+mkdirSync("dist/public", { recursive: true });
+writeFileSync(
+  "dist/public/index.html",
+  html.replace("__NOTEBOOK_SCOPE__", "guest"),
 );
