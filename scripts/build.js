@@ -4,7 +4,7 @@ html = html.replace(
   /<link rel="stylesheet" href="site.css"\s*\/?>/,
   () => "<style>" + read("web/site.css", "utf8") + "</style>",
 );
-for (const name of ["notebook", "art", "feed", "app"])
+for (const name of ["notebook", "art", "questions", "feed", "app"])
   html = html.replace(
     '<script src="' + name + '.js"></script>',
     () => "<script>" + read("web/" + name + ".js", "utf8") + "</script>",

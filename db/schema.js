@@ -10,3 +10,8 @@ export const notes = sqliteTable("notes", {
   sealed: text("sealed").notNull(),
   updated: integer("updated").notNull(),
 });
+export const writing = sqliteTable("writing", {
+  id: text("id").primaryKey(),
+  content: text("content").notNull(),
+  updated: integer("updated").notNull(),
+});

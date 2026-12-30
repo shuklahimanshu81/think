@@ -1,4 +1,4 @@
-# Get Thinking
+# Original Thoughts Only.
 
 **Let’s get you thinking.**
 
@@ -23,12 +23,14 @@ The dashboard is visible to anyone with access to the site. An anonymous random 
 
 Browsers are an approximation of people. Multiple devices, blocked storage, bots, and cleared site data affect counts. This is a lightweight participation measure, not verification of independent thinking. Before a broad public launch consider platform rate limits and data retention.
 
-## Private notebooks
+## Notebook storage
 
-Autosave starts enabled, with an on-screen switch before each editor. It saves the latest text of answers, reflections and custom challenges, including unfinished ones. The browser seals each revision with Web Crypto AES-GCM using a fresh IV and a non-exportable per-entry key. IndexedDB holds the key, a random access token and an encrypted working copy. After a pause, the app sends the encrypted snapshot, update time and access token to /api/note. The server stores the ciphertext, timestamp and a digest derived from the token and visitor scope. The server receives no decryption keys. There is no endpoint listing entries.
+Autosave defaults to on. An inline notice explains that database administrators can read saved writing. The switch stops new saves. The latest typed answers, notes and custom challenges are stored as plain text JSON in IndexedDB and the D1 writing table. HTTPS protects the connection. The notes table is retained for older encrypted entries. Those entries are read-only using their existing browser keys and never automatically converted. Voice stays in memory.
 
-When Sites supplies an authenticated user ID, it scopes local notebooks and server lookups. Anonymous users share the guest scope within a browser profile. This is private from other visitors, not a lock against someone using the same profile or malicious scripts on the origin. Voice stays in memory. Deleting an entry removes the online copy then the local one. Clearing browser data first makes remaining online ciphertext inaccessible. There is no automatic expiry or cross-device recovery. The private preview uses platform access controls. Plan retention and abuse limits before public rollout.
+A random per-entry access token is kept separate from analytics. The server scopes record lookups to the token and the Sites identity when supplied. There is no listing endpoint. Other users of the same signed-in browser profile can see entries. Delete entries before clearing browser storage. Removing browser data alone leaves server copies without a recovery link.
 
 ## Questions
 
-Edit web/app.js for the original seven and web/feed.js for scenario, constraint and twist combinations. Each pass offers 135 distinct questions, then recycles them. A manual load button backs up automatic infinite scrolling. No AI service or API key is needed.
+The 140 independently written prompts in web/questions.js each have a specific follow-up. Filter by seven themes or scroll through all 140 before they repeat. The opening card rotates on each visit. No AI service or API key is needed.
+
+Inspired by [Feifei’s essay on borrowed opinions](https://feifeiwrites.substack.com/p/you-share-other-peoples-thoughts).

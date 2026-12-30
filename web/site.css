@@ -144,7 +144,7 @@ footer button {
   font-weight: 500;
 }
 .privacy {
-  margin-right: auto;
+  margin-right: 0;
 }
 .privacy svg {
   width: 17px;
@@ -763,4 +763,88 @@ dialog a {
 }
 #prev:empty {
   display: none;
+}
+
+.brand strong {
+  color: var(--blue);
+  font-weight: inherit;
+}
+.credit {
+  margin-right: auto;
+}
+.credit u {
+  text-underline-offset: 3px;
+}
+#themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+#themes button {
+  font-size: 14px;
+  padding: 10px 15px;
+}
+#themes button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.save-info {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+.status {
+  margin-bottom: 4px;
+}
+@media (max-width: 760px) {
+  footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 22px;
+  }
+  .credit {
+    width: 100%;
+    text-align: center;
+    padding: 7px 0;
+  }
+  .brand {
+    font-size: clamp(16px, 4vw, 21px);
+    letter-spacing: -0.045em;
+  }
+  .brand svg {
+    flex-shrink: 0;
+  }
+  .brand span {
+    line-height: 1.05;
+  }
+  #themes button {
+    padding: 9px 12px;
+  }
+}
+@media (max-width: 440px) {
+  .brand strong {
+    display: block;
+  }
+  .brand svg {
+    width: 34px;
+    height: 34px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+}
+@media (max-width: 355px) {
+  .brand {
+    font-size: 15px;
+  }
+  .brand svg {
+    width: 28px;
+    height: 28px;
+  }
+  header {
+    gap: 4px;
+  }
+  footer {
+    column-gap: 14px;
+  }
 }

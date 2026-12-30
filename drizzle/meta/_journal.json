@@ -15,6 +15,13 @@
       "when": 1798655104768,
       "tag": "0001_amusing_titania",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798655601473,
+      "tag": "0002_volatile_inertia",
+      "breakpoints": true
     }
   ]
 }

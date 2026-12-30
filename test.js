@@ -59,12 +59,12 @@ test("start, scroll, write, twist, review and clear", async () => {
   const { w, $, calls } = await open();
   assert.equal($(".card"), null);
   $("#begin").click();
-  for (let i = 0; i < 10; i++) $("#more").click();
+  for (let i = 0; i < 11; i++) $("#more").click();
   assert.equal(
     new Set(
       [...w.document.querySelectorAll(".card b")].map((x) => x.textContent),
     ).size,
-    132,
+    140,
   );
   $(".card").click();
   $("#ans").value = "pata nahi";
@@ -95,7 +95,7 @@ test("shared prompts are text and still visit landing", async () => {
   );
   assert.equal($("#shared").textContent, "<img src=x>");
   assert.equal($(".shuffle"), null);
-  assert.equal($("#try").textContent, "Answer privately");
+  assert.equal($("#try").textContent, "Try this one");
   assert.equal($("img"), null);
   $("#try").click();
   assert.equal($("#prompt").textContent, "<img src=x>");
@@ -125,17 +125,17 @@ test("reject unexpected payloads before touching D1", async () => {
   };
   assert.equal((await worker.fetch(req(row), { DB })).status, 204);
 });
-test("encrypted private drafts survive refresh and can be deleted", async () => {
+test("plain text drafts survive refresh and can be deleted", async () => {
   const sharedDB = new IDBFactory(),
     rows = new Map();
   const db = {
     prepare(sql) {
       return {
-        bind(id, sealed, updated) {
+        bind(id, content, updated) {
           return {
             run() {
               if (sql.startsWith("DELETE")) rows.delete(id);
-              else rows.set(id, { sealed, updated });
+              else rows.set(id, { content, updated });
             },
             first() {
               return rows.get(id);
@@ -154,10 +154,11 @@ test("encrypted private drafts survive refresh and can be deleted", async () => 
   type(a, "#ans", "A private thought 💭");
   await a.w.flushWriting();
   assert.equal(rows.size, 1);
-  assert.ok(!JSON.stringify(a.notes).includes("private thought"));
+  assert.ok(JSON.stringify(a.notes).includes("private thought"));
+  assert.ok(!JSON.stringify(a.calls).includes("private thought"));
   const [entry] = await a.w.storage("getAll");
-  assert.equal(entry.key.extractable, false);
-  assert.ok(!JSON.stringify(entry).includes("private thought"));
+  assert.equal(entry.key, undefined);
+  assert.ok(entry.content.includes("private thought"));
   a.w.close();
   const b = await open("/", sharedDB, db);
   await b.w.notebook();
@@ -190,11 +191,11 @@ test("note API isolates signed-in visitor scopes and exposes no list", async () 
   const db = {
     prepare(sql) {
       return {
-        bind(id, sealed, updated) {
+        bind(id, content, updated) {
           return {
             run() {
               if (sql.startsWith("DELETE")) rows.delete(id);
-              else rows.set(id, { sealed, updated });
+              else rows.set(id, { content, updated });
             },
             first() {
               return rows.get(id);
@@ -217,12 +218,17 @@ test("note API isolates signed-in visitor scopes and exposes no list", async () 
       }),
       { DB: db },
     );
+  assert.equal((await post("one", "save", { text: "bad answer" })).status, 400);
   assert.equal(
-    (await post("one", "save", { text: "unsealed answer" })).status,
-    400,
-  );
-  assert.equal(
-    (await post("one", "save", { sealed: "z".repeat(64), updated: 1 })).status,
+    (
+      await post("one", "save", {
+        content: JSON.stringify({
+          type: "custom",
+          text: ["Test question?", "Follow-up?"],
+        }),
+        updated: 1,
+      })
+    ).status,
     204,
   );
   assert.equal((await post("two", "open")).status, 404);
@@ -233,4 +239,36 @@ test("note API isolates signed-in visitor scopes and exposes no list", async () 
     (await worker.fetch(new Request(origin + "/api/note"))).status,
     404,
   );
+});
+
+test("brand, essay credit and topic filters with a unique twist for every question", async () => {
+  const { w, $ } = await open();
+  assert.match($(".brand").textContent, /Original Thoughts Only\./);
+  assert.equal(
+    $(".credit").href,
+    "https://feifeiwrites.substack.com/p/you-share-other-peoples-thoughts",
+  );
+  $("#begin").click();
+  w.localStorage.setItem("saveWriting", "off");
+  const all = new Set(),
+    twists = new Set();
+  for (let i = 1; i <= 7; i++) {
+    const filter = w.document.querySelectorAll("#themes button")[i];
+    filter.click();
+    $("#more").click();
+    for (const card of [...w.document.querySelectorAll(".card")].slice(0, 20)) {
+      assert.equal(card.querySelector(".tag").textContent, filter.textContent);
+      card.click();
+      all.add($("#prompt").textContent);
+      if ($("#autoSave").checked) $("#autoSave").click();
+      $("#ans").value = "test";
+      $("#next").click();
+      twists.add($("#prompt").textContent);
+      w.clearAll();
+    }
+    w.home();
+  }
+  assert.equal(all.size, 140);
+  assert.equal(twists.size, 140);
+  w.close();
 });

@@ -1,5 +1,5 @@
-// IndexedDB keeps a non-exportable key and an encrypted working copy per entry.
-// Network writes replace a single snapshot after typing pauses.
+// Keep the current draft locally and update one server snapshot after a pause.
+// Older protected entries remain read-only and are never copied into plain text storage.
 let notebookDB,
   currentEntry,
   saveTimer,
@@ -38,17 +38,9 @@ async function storage(method, ...args) {
     tx.onabort = () => reject(tx.error);
   });
 }
-async function seal(entry, data) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const clear = new TextEncoder().encode(JSON.stringify(data));
-  const bytes = new Uint8Array(
-    await crypto.subtle.encrypt({ name: "AES-GCM", iv }, entry.key, clear),
-  );
-  let raw = String.fromCharCode(...iv);
-  for (const byte of bytes) raw += String.fromCharCode(byte);
-  return btoa(raw);
-}
 async function readWriting(entry) {
+  if (entry.content) return JSON.parse(entry.content);
+  // Read existing entries only with the original browser key.
   const bytes = Uint8Array.from(atob(entry.sealed), (c) => c.charCodeAt(0));
   const clear = await crypto.subtle.decrypt(
     { name: "AES-GCM", iv: bytes.slice(0, 12) },
@@ -58,17 +50,18 @@ async function readWriting(entry) {
   return JSON.parse(new TextDecoder().decode(clear));
 }
 async function remote(entry, action) {
-  const { token, sealed, updated } = entry;
+  const { token, content, updated } = entry;
   const r = await fetch("/api/note", {
     signal: AbortSignal.timeout(10000),
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(
       action === "save"
-        ? { action, token, sealed, updated }
+        ? { action, token, content, updated }
         : { action, token },
     ),
-    keepalive: action === "save" && sealed.length < 60000,
+    keepalive:
+      action === "save" && new TextEncoder().encode(content).length < 56000,
   });
   if (action === "open" && r.status === 404) return null;
   if (!r.ok) throw Error("Sync failed");
@@ -80,12 +73,13 @@ function notice(entry, text) {
 }
 function syncEntry(entry) {
   pendingRemote = pendingRemote.then(async () => {
-    if (!entry.sealed || entry.synced === entry.updated || entry.failed) return;
+    if (!entry.content || entry.synced === entry.updated || entry.failed)
+      return;
     const updated = entry.updated;
     try {
       await remote(entry, "save");
       entry.synced = updated;
-      if (updated === entry.updated) notice(entry, "Saved · Encrypted online");
+      if (updated === entry.updated) notice(entry, "Saved online");
     } catch {
       notice(entry, "Saved in this browser · Sync failed");
     }
@@ -110,21 +104,10 @@ function trackWriting() {
   clearTimeout(saveTimer);
   pendingLocal = pendingLocal
     .then(async () => {
-      if (!entry.key)
-        entry.key = await crypto.subtle.generateKey(
-          { name: "AES-GCM", length: 256 },
-          false,
-          ["encrypt", "decrypt"],
-        );
-      const sealed = await seal(entry, data);
+      const content = JSON.stringify(data);
       const updated = Math.max(Date.now(), (entry.updated || 0) + 1);
-      await storage("put", {
-        token: entry.token,
-        key: entry.key,
-        updated,
-        sealed,
-      });
-      Object.assign(entry, { sealed, updated, failed: false });
+      await storage("put", { token: entry.token, content, updated });
+      Object.assign(entry, { content, updated, failed: false });
     })
     .catch(() => {
       entry.failed = true;
@@ -153,20 +136,21 @@ function saveOptions() {
     '<div class="status"><label><input type="checkbox" id="autoSave" onchange="changeSaving(this.checked)" ' +
     (savingEnabled ? "checked" : "") +
     '>Autosave writing</label><button class="plain" type="button" id="saveState" onclick="privacyInfo.showModal()">' +
-    (savingEnabled
-      ? "Encrypted online · Key in this browser"
-      : "Off · No new saves") +
-    "</button></div>"
+    (savingEnabled ? "On · Browser and server" : "Off · No new saves") +
+    '</button></div><p class="save-info" id="saveInfo" ' +
+    (savingEnabled ? "" : "hidden") +
+    ">Saved as plain text. Database admins can read drafts.</p>"
   );
 }
 function changeSaving(enabled) {
   flushWriting();
   savingEnabled = enabled;
+  el("saveInfo").hidden = !enabled;
   try {
     localStorage.setItem("saveWriting", enabled ? "on" : "off");
   } catch {}
   el("saveState").textContent = enabled
-    ? "Encrypted online · Key in this browser"
+    ? "On · Browser and server"
     : "Off · No new saves";
   if (enabled) trackWriting();
 }
@@ -177,7 +161,7 @@ function resetWriting() {
 async function notebook() {
   if (!leave()) return;
   show(
-    '<article><h2>My notebook</h2><p>Private to this browser profile. Recordings aren’t saved.</p><div id="entries">Opening…</div></article>',
+    '<article><h2>My notebook</h2><p>Only this browser profile lists your entries. Database admins can read saved writing. Voice stays on your device.</p><div id="entries">Opening…</div></article>',
   );
   const list = el("entries");
   try {
@@ -211,7 +195,23 @@ async function notebook() {
             : data.step === 2
               ? "Read"
               : "Resume";
+        if (entry.sealed) open.textContent = "Read original";
         open.onclick = async () => {
+          if (entry.sealed) {
+            show(
+              '<article><h2>Earlier entry</h2><p>Read-only. This entry stays protected by its original browser key.</p><aside></aside><button onclick="notebook()">My notebook</button></article>',
+            );
+            m.querySelector("aside").textContent =
+              data.type === "custom"
+                ? data.text.join("\n\n")
+                : [
+                    data.prompt[1],
+                    data.text[0],
+                    data.prompt[2],
+                    ...data.text.slice(1),
+                  ].join("\n\n");
+            return;
+          }
           open.disabled = true;
           let saved = data;
           try {
@@ -220,7 +220,7 @@ async function notebook() {
             if (latest && latest.updated > entry.updated) {
               const newer = {
                 ...entry,
-                sealed: latest.sealed,
+                content: latest.content,
                 updated: latest.updated,
               };
               saved = await readWriting(newer);

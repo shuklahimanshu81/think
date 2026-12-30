@@ -1,139 +1,30 @@
-const challenges = [
-  [
-    "School",
-    "help new students make their first friend",
-    "Some students join halfway through the year.",
-  ],
-  [
-    "Cities",
-    "make a bus stop safer after dark",
-    "The nearest streetlight is broken.",
-  ],
-  [
-    "Work",
-    "make meetings useful for quiet teammates",
-    "Your team works across four time zones.",
-  ],
-  [
-    "Food",
-    "cut down on wasted food at a canteen",
-    "Attendance changes every day.",
-  ],
-  [
-    "Community",
-    "turn an unused room into a neighbourhood library",
-    "The room must double as a classroom.",
-  ],
-  [
-    "Technology",
-    "help someone spot misleading videos",
-    "The video came from someone they trust.",
-  ],
-  [
-    "Learning",
-    "teach a difficult idea without a textbook",
-    "The group speaks three languages.",
-  ],
-  [
-    "Friendship",
-    "reconnect a group of friends who drifted apart",
-    "Two friends are no longer on speaking terms.",
-  ],
-  [
-    "Design",
-    "help a first-time visitor navigate a hospital",
-    "Some visitors cannot read the signs.",
-  ],
-  [
-    "Environment",
-    "reduce plastic waste at a festival",
-    "Vendors fear losing money.",
-  ],
-  [
-    "Careers",
-    "show an employer what you can do without a degree",
-    "You have no previous work experience.",
-  ],
-  [
-    "Sport",
-    "get more beginners to join a local team",
-    "There is only one practice slot per week.",
-  ],
-  [
-    "Family",
-    "divide household work fairly",
-    "One person’s schedule changes every week.",
-  ],
-  [
-    "Creativity",
-    "bring live music to a small town",
-    "There is no stage or sound system.",
-  ],
-  [
-    "Travel",
-    "help tourists discover local businesses",
-    "Residents are worried about crowds.",
-  ],
-  [
-    "Digital life",
-    "help a study group focus without banning phones",
-    "Everyone needs their phone for research.",
-  ],
-];
-const constraints = [
-  "with no money",
-  "in just one day",
-  "without using the internet",
-  "with only two volunteers",
-  "using only things you can borrow",
-  "without organising a meeting",
-  "with a budget of ₹500",
-  "without making anyone sign up",
-];
-function* streamDeck() {
-  let previous = "";
-  while (true) {
-    const unique = new Set();
-    const fresh = deck.slice();
-    for (let i = 0; i < constraints.length; i++) {
-      let batch = challenges.map(([subject, goal, twist], j) => [
-        subject,
-        "How would you " +
-          goal +
-          " " +
-          constraints[(i + j) % constraints.length] +
-          "?",
-        twist + " How would you adapt?",
-        ...deck[j % deck.length].slice(3),
-      ]);
-      for (let k = batch.length - 1; k > 0; k--) {
-        const j = Math.floor(Math.random() * (k + 1));
-        [batch[k], batch[j]] = [batch[j], batch[k]];
-      }
-      fresh.push(...batch);
-    }
-    for (const card of fresh) {
-      if (unique.has(card[1]) || previous === card[1]) continue;
-      unique.add(card[1]);
-      previous = card[1];
-      yield card;
-    }
-  }
+function* streamDeck(topic = "", start = 0) {
+  const choices = topic ? deck.filter((card) => card[0] === topic) : deck;
+  for (let index = start; ; index = (index + 1) % choices.length)
+    yield choices[index];
 }
 let observer;
-function home() {
+function home(topic = "") {
+  if (typeof topic !== "string" || !themes.includes(topic)) topic = "";
   if (!leave()) return;
   history.replaceState(null, "", "/");
   show(
-    "<h1>Pick a <em>question.</em></h1><section id=cards></section><button id=more>More questions</button>",
+    "<h1>Pick a <em>question.</em></h1><div id=themes role=group aria-label=Topics></div><section id=cards></section><button id=more>More questions</button>",
   );
+  for (const name of ["", ...themes]) {
+    const filter = document.createElement("button");
+    filter.textContent = name || "All";
+    filter.setAttribute("aria-pressed", String(name === topic));
+    filter.onclick = () => home(name);
+    el("themes").append(filter);
+  }
   const cards = el("cards"),
     more = el("more"),
-    items = streamDeck();
+    items = streamDeck(topic);
   function append() {
     for (let i = 0; i < 12; i++) {
       const card = items.next().value,
-        index = deck.findIndex((d) => d[3] === card[3]);
+        index = card[3];
       const button = document.createElement("button");
       button.className = "card";
       button.style.background = colours[index];
@@ -224,30 +115,29 @@ function landing(shared) {
     </div>
   </div>
   <div class="actions">
-    <button class="dark" id="try">${shared ? "Answer privately" : "Try this one"}</button>
+    <button class="dark" id="try">${shared ? "Try this one" : "Try this one"}</button>
     <button class="plain" id="begin">${gridIcon}All questions</button>
   </div>
 </div>`);
-  const cards = streamDeck();
+  let position = 0;
   // Cycle through the featured cards on return visits without logging the choice.
   if (!shared)
     try {
-      const position = Number(localStorage.getItem("nextCard") || 0);
-      if (
-        Number.isInteger(position) &&
-        position > 0 &&
-        position < deck.length
-      ) {
-        for (let n = 0; n < position; n++) cards.next();
-      }
-      localStorage.setItem(
-        "nextCard",
-        String(((position || 0) + 1) % deck.length),
-      );
+      const next = Number(localStorage.getItem("originalNext") || 0);
+      if (Number.isInteger(next) && next >= 0 && next < deck.length)
+        position = next;
     } catch {}
+  const cards = streamDeck("", position);
   function deal() {
     const card = shared || cards.next().value;
-    const index = shared ? 0 : deck.findIndex((d) => d[3] === card[3]);
+    const index = shared ? 0 : card[3];
+    if (!shared)
+      try {
+        localStorage.setItem(
+          "originalNext",
+          String((deck.indexOf(card) + 1) % deck.length),
+        );
+      } catch {}
     el("topic").textContent = shared ? "Shared question" : card[0];
     el("play").innerHTML = drawing(index) + '<b dir="auto"></b>';
     const question = el("play").lastElementChild;

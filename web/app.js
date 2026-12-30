@@ -1,56 +1,5 @@
 const el = (id) => document.getElementById(id),
-  m = document.querySelector("main"),
-  deck = [
-    [
-      "Everyday",
-      "How would you spend ₹100 to make a stranger’s day better?",
-      "You can’t buy anything. What can you offer instead?",
-      "#ffb994",
-      "✹",
-    ],
-    [
-      "Education",
-      "Without grades, how would you tell if someone learned something?",
-      "You have just five minutes with the student. What would you look for?",
-      "#c4c2fa",
-      "✎",
-    ],
-    [
-      "Friendship",
-      "A friend’s business idea worries you. What do you say first?",
-      "They quit their job yesterday to pursue it. Would your opening change?",
-      "#dae989",
-      "✿",
-    ],
-    [
-      "Work",
-      "Which workplace rule would you scrap, and why?",
-      "A new colleague says that rule protects them. What would you ask?",
-      "#a6d9f4",
-      "✤",
-    ],
-    [
-      "Cities",
-      "How would you make your street safer for walking?",
-      "You can’t change the road or pavement. What else could work?",
-      "#f7c1cc",
-      "◉",
-    ],
-    [
-      "Technology",
-      "If follower counts disappeared, whose advice would you trust?",
-      "Two people you trust disagree. How would you decide?",
-      "#b5e4cd",
-      "✺",
-    ],
-    [
-      "Interview",
-      "Your event budget just halved. What do you protect first?",
-      "You promised free entry and cannot charge guests. Does your plan hold up?",
-      "#ffd879",
-      "✦",
-    ],
-  ];
+  m = document.querySelector("main");
 let q,
   answers = [],
   rec,
@@ -89,7 +38,7 @@ function start(d) {
 function step(n) {
   flushWriting();
   show(
-    `<article><div class=row><span class=tag>${n ? "The twist" : "Your first take"}</span><button onclick="shareQ()">Share question</button></div><p id=prev></p><h2 id=prompt></h2><p>${n ? "What stays the same? What changes, and why?" : "Try it without AI or search. A rough idea is enough."}</p>${saveOptions()}<textarea maxlength="5000" autocomplete=off aria-label="Your answer" id=ans placeholder="Write in any language…"></textarea><div id=clip></div><div class=row><button id=mic onclick="record(${n})">● Record voice</button><button id=next class=dark onclick="advance(${n})">${n ? "Review my thoughts" : "Reveal the twist"}</button></div><p role=status id=msg></p><a href="index.html">Choose another question</a></article>`,
+    `<article><div class=row><span class=tag>${n ? "The twist" : "Your first take"}</span><button onclick="shareQ()">Share question</button></div><p id=prev></p><h2 id=prompt></h2>${saveOptions()}<textarea maxlength="5000" autocomplete=off aria-label="Your answer" id=ans placeholder="Write in any language…"></textarea><div id=clip></div><div class=row><button id=mic onclick="record(${n})">● Record voice</button><button id=next class=dark onclick="advance(${n})">${n ? "Review my thoughts" : "Reveal the twist"}</button></div><p role=status id=msg></p><a href="index.html">Choose another question</a></article>`,
   );
   el("prompt").textContent = q[n + 1];
   if (n) el("prev").textContent = q[1];
@@ -175,7 +124,7 @@ function advance(n) {
 }
 function review() {
   show(
-    `<article><span class=tag>Private review</span><h2>What did you notice?</h2><div id=results></div>${saveOptions()}<textarea autocomplete=off maxlength="5000" id=note aria-label="Reflection" placeholder="One assumption I made was… (optional)"></textarea><div class=row><button id=save>Download text</button><button class=dark onclick="clearAll();q=null;home()">Finish</button></div></article>`,
+    `<article><span class=tag>Your review</span><h2>What did you notice?</h2><div id=results></div>${saveOptions()}<textarea autocomplete=off maxlength="5000" id=note aria-label="Reflection" placeholder="One assumption I made was… (optional)"></textarea><div class=row><button id=save>Download text</button><button class=dark onclick="clearAll();q=null;home()">Finish</button></div></article>`,
   );
   el("note").oninput = trackWriting;
   answers.forEach((v, i) => {
@@ -204,7 +153,7 @@ function review() {
         { type: "text/plain" },
       ),
     );
-    l.download = "Get Thinking.txt";
+    l.download = "Original Thoughts Only.txt";
     l.click();
     setTimeout(() => URL.revokeObjectURL(l.href), 3000);
   };
@@ -212,7 +161,7 @@ function review() {
 function createQ() {
   if (!leave()) return;
   show(
-    `<article><h2>Challenge a friend</h2><p>Only the question and twist go in the link. Answers stay private.</p>${saveOptions()}<label for=question>Your question</label><textarea maxlength=220 id=question></textarea><label for=twist>Twist (optional)</label><input maxlength=180 id=twist placeholder="Change one detail…"><button class=dark id=make>Create link</button><p role=status id=msg></p></article>`,
+    `<article><h2>Challenge a friend</h2><p>Only the question and twist go in the link. Your answers aren’t included.</p>${saveOptions()}<label for=question>Your question</label><textarea maxlength=220 id=question></textarea><label for=twist>Twist (optional)</label><input maxlength=180 id=twist placeholder="Change one detail…"><button class=dark id=make>Create link</button><p role=status id=msg></p></article>`,
   );
   el("question").oninput = el("twist").oninput = trackWriting;
   el("make").onclick = () => {
@@ -242,7 +191,7 @@ function shareQ(d = q) {
   document.body.append(pop);
   let field = pop.querySelector("textarea");
   field.value =
-    "Let’s get you thinking. Try this without AI or Google.\n" +
+    "Original Thoughts Only. Try this without AI or Google.\n" +
     d[1] +
     "\n" +
     link;

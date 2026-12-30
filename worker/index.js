@@ -98,37 +98,59 @@ async function handleNote(req, env, url) {
     !/^[a-f0-9]{64}$/.test(data.token)
   )
     return error(400);
-  const { action, token, sealed, updated } = data;
+  const { action, token, content, updated } = data;
   const id = await digest((await notebookScope(req)) + ":" + token);
   if (action === "save") {
     if (
       Object.keys(data).length !== 4 ||
-      typeof sealed !== "string" ||
-      sealed.length > 99000 ||
-      !/^([A-Za-z0-9+/]{40,})={0,2}$/.test(sealed) ||
+      !validDraft(content) ||
       !Number.isSafeInteger(updated) ||
       updated <= 0
     )
       return error(400);
     await env.DB.prepare(
-      "INSERT INTO notes(id,sealed,updated) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET sealed=excluded.sealed,updated=excluded.updated WHERE excluded.updated>notes.updated",
+      "INSERT INTO writing(id,content,updated) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET content=excluded.content,updated=excluded.updated WHERE excluded.updated>writing.updated",
     )
-      .bind(id, sealed, updated)
+      .bind(id, content, updated)
       .run();
     return error(204);
   }
   if (Object.keys(data).length !== 2) return error(400);
   if (action === "open") {
     const row = await env.DB.prepare(
-      "SELECT sealed,updated FROM notes WHERE id=?",
+      "SELECT content,updated FROM writing WHERE id=?",
     )
       .bind(id)
       .first();
     return row ? Response.json(row, { headers }) : error(404);
   }
   if (action === "delete") {
+    await env.DB.prepare("DELETE FROM writing WHERE id=?").bind(id).run();
     await env.DB.prepare("DELETE FROM notes WHERE id=?").bind(id).run();
     return error(204);
   }
   return error(400);
+}
+
+function validDraft(content) {
+  if (typeof content !== "string" || content.length > 98000) return false;
+  let value;
+  try {
+    value = JSON.parse(content);
+  } catch {
+    return false;
+  }
+  const fields = (items, n, max) =>
+    Array.isArray(items) &&
+    items.length === n &&
+    items.every((x) => typeof x === "string" && x.length <= max);
+  if (value?.type === "custom")
+    return fields(value.text, 2, 220) && Object.keys(value).length === 2;
+  return (
+    value?.type === "answer" &&
+    fields(value.prompt, 3, 220) &&
+    fields(value.text, 3, 5000) &&
+    [0, 1, 2].includes(value.step) &&
+    Object.keys(value).length === 4
+  );
 }

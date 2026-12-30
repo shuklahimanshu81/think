@@ -4,7 +4,7 @@
     <meta name="notebook" content="__NOTEBOOK_SCOPE__" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Get Thinking · Let’s get you thinking.</title>
+    <title>Original Thoughts Only. · Let’s get you thinking.</title>
     <meta
       name="description"
       content="Take on a question without AI or Google. Write or speak your answer, then try a twist."
@@ -13,7 +13,7 @@
   </head>
   <body>
     <header>
-      <a class="brand" href="/" aria-label="Get Thinking home">
+      <a class="brand" href="/" aria-label="Original Thoughts Only home">
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <path
             d="M24 1q6 0 7 10Q40 5 43 12q3 6-5 11 12 0 9 9-2 6-12 3 4 10-4 12-5 1-8-8-4 11-10 7-6-2-2-12Q1 37 1 29q-1-6 9-8Q0 13 7 8q4-3 12 4Q17 1 24 1"
@@ -30,7 +30,7 @@
               stroke-linecap="round"
             />
           </g></svg
-        >Get Thinking</a
+        ><span>Original Thoughts <strong>Only.</strong></span></a
       >
       <nav>
         <button class="plain" onclick="notebook()" aria-label="My notebook">
@@ -47,6 +47,13 @@
     </header>
     <main></main>
     <footer>
+      <a
+        class="credit"
+        href="https://feifeiwrites.substack.com/p/you-share-other-peoples-thoughts"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Inspired by <u>Feifei’s essay</u></a
+      >
       <button class="plain privacy" onclick="privacyInfo.showModal()">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="5" y="10" width="14" height="11" rx="3" />
@@ -63,19 +70,30 @@
         twist and see if your answer changes.
       </p>
       <p>Take your time. There’s no score.</p>
+      <p>
+        Inspired by Feifei’s
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://feifeiwrites.substack.com/p/you-share-other-peoples-thoughts"
+          >You Share Other People’s Thoughts Because You Don’t Have Any of Your
+          Own.</a
+        >
+      </p>
       <button onclick="about.close()">Got it</button>
     </dialog>
     <dialog id="privacyInfo" aria-labelledby="privacyTitle">
       <h2 id="privacyTitle">Your privacy</h2>
       <p>
-        Autosave encrypts your writing in this browser and saves the latest copy
-        here and online. The key stays in this browser profile. Anyone using the
-        same profile can open My notebook.
+        Autosave stores your latest writing, including unfinished drafts, as
+        plain text in this browser and on the server. Database administrators
+        and anyone using your signed-in browser profile can read it. Other
+        visitors cannot browse it.
       </p>
       <p>
-        Turn off autosave before writing on a shared device. Turning it off
-        stops new saves. Delete existing entries in My notebook before clearing
-        site data, which removes the keys and access to online copies.
+        Turn autosave off before typing to skip saving. Delete saved entries
+        from My notebook before clearing browser data. Clearing browser data
+        alone leaves copies on the server.
       </p>
       <p>
         Voice recordings stay in memory until you leave. A shared link contains
@@ -89,6 +107,7 @@
     </dialog>
     <script src="notebook.js"></script>
     <script src="art.js"></script>
+    <script src="questions.js"></script>
     <script src="feed.js"></script>
     <script src="app.js"></script>
   </body>
