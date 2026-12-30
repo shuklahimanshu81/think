@@ -3,10 +3,10 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>First Take · A private thinking challenge</title
+  /><title>First Take · What do you think?</title
   ><meta
     name="description"
-    content="Pick a question, give your own answer and try a twist. Your answers stay private."
+    content="Try one question without AI or Google. Your answer stays private."
   />
   <style>
     * {
@@ -14,7 +14,11 @@
     }
     body {
       margin: auto;
-      padding: 0 5vw 50px;
+      padding: 0 5vw;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
       max-width: 1280px;
       background: #faf9f4;
       color: #20221f;
@@ -73,6 +77,7 @@
     }
     main {
       padding: 42px 0;
+      flex: 1;
     }
     p,
     small {
@@ -135,7 +140,7 @@
       min-height: 145px;
     }
     footer {
-      padding-top: 20px;
+      padding: 18px 0;
       border-top: 1px solid #ccc;
       font-size: 14px;
     }
@@ -190,109 +195,197 @@
         height: 55px;
       }
     }
-    .hero,
-    .steps {
+    main:has(.hero) {
       display: grid;
-      gap: 5vw;
-      align-items: center;
-      grid-template-columns: 1.3fr 1fr;
+      place-items: center;
+      padding: clamp(24px, 5vh, 68px) 0;
     }
-    .art {
+    .hero {
       width: 100%;
-      height: auto;
-      max-width: 410px;
-      justify-self: center;
+      min-width: 0;
+      text-align: center;
+    }
+    .hero h1 {
+      margin: 18px auto 14px;
+      font-size: clamp(2.5rem, 7.6vw, 6.75rem);
+      text-wrap: balance;
     }
     .hero p {
-      max-width: 510px;
-      font-size: 1.12rem;
+      font-size: clamp(1.0625rem, 1.65vw, 1.375rem);
+      text-wrap: balance;
+      margin: 0;
     }
-    .steps {
-      margin-top: 45px;
-      align-items: start;
-      grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid #ccc;
-      padding-top: 27px;
-    }
-    .steps b {
-      font: 26px Georgia;
-    }
-    .steps p {
-      margin: 6px 0;
+    .art {
+      display: block;
+      margin: auto;
+      width: clamp(170px, 32vh, 290px);
+      max-width: 66vw;
+      height: auto;
     }
     #begin {
-      font-size: 18px;
-      padding: 16px 30px;
-      margin-top: 10px;
+      margin-top: 32px;
+      font-size: 1.125rem;
+      min-width: 184px;
+      padding: 16px 32px;
+    }
+    #begin:hover {
+      background: #3b3e34;
+      opacity: 1;
     }
     #shared {
-      font: bold 22px Georgia;
+      font-size: clamp(2rem, 4.3vw, 3.8rem);
+      max-width: 24ch;
       overflow-wrap: anywhere;
+      margin-bottom: 22px;
+    }
+    .hero:has(#shared) .art {
+      width: clamp(125px, 21vh, 190px);
     }
     #more {
       display: block;
       margin: 28px auto;
     }
-    footer {
-      gap: 16px;
+    footer button,
+    footer a {
+      font: 500 0.875rem system-ui;
+      color: #52554f;
+      border: none;
+      border-radius: 0;
+      padding: 10px 0;
     }
-    footer small {
-      max-width: 660px;
+    footer button:hover,
+    footer a:hover {
+      text-decoration: underline;
+    }
+    .privacy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: auto;
+    }
+    .privacy svg {
+      width: 16px;
+      height: 16px;
+    }
+    footer {
+      column-gap: 24px;
     }
     .card {
       min-height: 230px;
     }
     dialog {
       border: 1px solid;
+      padding: 24px;
+    }
+    dialog h2 {
+      font-size: 2rem;
+      margin: 0 0 14px;
     }
     @media (max-width: 680px) {
-      .hero,
-      .steps {
-        grid-template-columns: 1fr;
-      }
-      .hero {
-        position: relative;
-      }
-      .art {
-        position: absolute;
-        right: 0;
-        top: 34px;
-        width: 19%;
-      }
-      .hero h1 {
-        font-size: clamp(33px, 8vw, 48px);
-      }
-      .steps {
-        margin-top: 18px;
+      .hero h1:not(#shared) {
+        font-size: clamp(2.875rem, 13vw, 4.5rem);
+        max-width: 10ch;
       }
       .hero p {
-        font-size: 17px;
+        max-width: 27ch;
+        margin: auto;
       }
       .card {
         min-height: 208px;
       }
+      header {
+        padding: 16px 0;
+      }
+      header a {
+        font-size: 23px;
+      }
+      header i {
+        font-size: 26px;
+      }
+      footer {
+        justify-content: center;
+        row-gap: 0;
+        padding: 8px 0;
+      }
+      .privacy {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+    @media (max-width: 360px) {
+      header button {
+        font-size: 0.875rem;
+        padding: 10px 8px;
+      }
+      header {
+        gap: 4px;
+      }
+      header a {
+        font-size: 21px;
+      }
     }
   </style>
   <header>
-    <a href="/"><i>✳</i> First Take</a
-    ><button onclick="createQ()">＋ Create a question</button>
+    <a href="/"><i aria-hidden="true">✳</i> First Take</a>
+    <button onclick="createQ()">＋ Create a question</button>
   </header>
   <main></main>
   <footer>
-    <small
-      >Answers stay on your device. We count visits, writing, recording and
-      completion with a random browser ID.</small
-    ><a href="/stats">Participation</a>
-    <button onclick="about.showModal()">How it works</button>
+    <button
+      class="privacy"
+      onclick="privacyInfo.showModal()"
+      aria-haspopup="dialog"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <rect x="5" y="10" width="14" height="11" rx="2.5" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+      </svg>
+      Your answers stay private
+    </button>
+    <button onclick="about.showModal()" aria-haspopup="dialog">
+      How it works
+    </button>
+    <a href="/stats">Participation</a>
   </footer>
-  <dialog id="about" style="max-width: min(430px, 90vw); border-radius: 20px">
-    <h2>Just for you</h2>
-    Try one question without looking anything up. Write or record your
-    reasoning, then see what happens when one detail changes. Nobody else sees
-    your answers. Leaving clears them unless you download a copy. Anyone with a
-    challenge link and site access can read its question and twist. Keep
-    personal details out of shared prompts.
-    <p><button onclick="about.close()">Got it</button></p>
+  <dialog
+    id="about"
+    aria-labelledby="aboutTitle"
+    style="max-width: min(430px, 90vw); border-radius: 20px"
+  >
+    <h2 id="aboutTitle">How it works</h2>
+    <p>
+      Pick a question. Write or record your own answer, then see what changes
+      when you get a twist.
+    </p>
+    <p>Take your time. There’s no score.</p>
+    <button onclick="about.close()">Got it</button>
+  </dialog>
+  <dialog
+    id="privacyInfo"
+    aria-labelledby="privacyTitle"
+    style="max-width: min(430px, 90vw); border-radius: 20px"
+  >
+    <h2 id="privacyTitle">Your privacy</h2>
+    <p>
+      Answers and recordings stay on your device. Leaving clears them unless you
+      download a copy.
+    </p>
+    <p>
+      A shared link includes the question and twist. Anyone with the link and
+      site access can read both.
+    </p>
+    <p>
+      We use a random browser ID to count visits, writing, recordings and
+      completions. The <a href="/stats">participation page</a> shows totals
+      only.
+    </p>
+    <button onclick="privacyInfo.close()">Got it</button>
   </dialog>
   <script src="feed.js"></script>
   <script src="app.js"></script>

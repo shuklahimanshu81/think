@@ -21,6 +21,15 @@ async function open(path = "/") {
   const $ = (sel) => w.document.querySelector(sel);
   return { w, $, calls };
 }
+test("landing gives one short instruction and one main action", async () => {
+  const { w, $ } = await open();
+  const main = $("main");
+  assert.equal(main.querySelectorAll("button").length, 1);
+  assert.equal($("#begin").textContent, "Start");
+  assert.match(main.textContent, /without AI or Google/);
+  assert.ok(main.textContent.trim().split(/\s+/).length <= 15);
+  w.close();
+});
 test("start, scroll, write, twist, review and clear", async () => {
   const { w, $, calls } = await open();
   assert.equal($(".card"), null);
@@ -59,6 +68,8 @@ test("shared prompts are text and still visit landing", async () => {
     "/#" + encodeURIComponent(JSON.stringify(["<img src=x>", "change it"])),
   );
   assert.equal($("#shared").textContent, "<img src=x>");
+  assert.equal($("h1"), $("#shared"));
+  assert.equal($("#begin").textContent, "Answer privately");
   assert.equal($("img"), null);
   $("#begin").click();
   assert.equal($("#prompt").textContent, "<img src=x>");

@@ -125,7 +125,7 @@ function home() {
   if (!leave()) return;
   history.replaceState(null, "", "/");
   show(
-    "<h1>What do <em>you</em> think?</h1><p>Pick any question. Write or speak in any language. Take as long as you need.</p><section id=cards></section><button id=more>More questions</button>",
+    "<h1>Pick a <em>question.</em></h1><section id=cards></section><button id=more>More questions</button>",
   );
   const cards = el("cards"),
     more = el("more"),
@@ -208,18 +208,29 @@ async function stats() {
   }
 }
 function landing(shared) {
-  show(`<div class=hero><div><span class=tag>Private thinking practice</span><h1>Give yourself<br>the <em>first word.</em></h1><p>Before you ask AI or check what everyone else thinks, try forming your own answer. Then see what happens when one detail changes.</p><div id=shared></div><button class=dark id=begin>${shared ? "Try this question" : "Start thinking"}</button><p><small>No timer. No scores. Your answers stay on your device.</small></p></div>
-<svg class=art viewBox="0 0 400 400" aria-hidden=true><rect width="400" height="400" rx="42" fill="#ddd9ff"/><g transform="translate(200 198)"><path fill="#ff743e" d="${Array.from(
-    { length: 28 },
-    (_, i) => {
-      const angle = (Math.PI * i) / 14,
-        r = i % 2 ? 118 : 180;
-      return (i ? "L" : "M") + r * Math.cos(angle) + " " + r * Math.sin(angle);
-    },
-  ).join(
-    "",
-  )}Z"/><g fill="#24231f" transform="rotate(-10)"><ellipse cx="-32" cy="-17" rx="12" ry="31"/><ellipse cx="32" cy="-17" rx="12" ry="31"/><path d="M-63 31 Q0 111 63 31" fill="none" stroke="#24231f" stroke-width="8" stroke-linecap="round"/></g></g></svg></div>
-<div class=steps><div><b>Pick a question</b><p>Choose a situation that makes you curious.</p></div><div><b>Write or speak</b><p>Explain what you’d try and why, in your own words.</p></div><div><b>Take on a twist</b><p>Revisit your first answer. What would you change or keep?</p></div></div>`);
+  show(`
+    <div class="hero">
+      <svg class="art" viewBox="0 0 300 220" aria-hidden="true">
+        <ellipse cx="148" cy="208" rx="58" ry="5" fill="#e6e3da"/>
+        <path fill="#b4a5f9" d="M47 58Q50 84 72 88Q49 91 47 117Q44 91 22 88Q44 85 47 58M237 123Q240 143 256 145Q239 149 237 168Q234 149 218 145Q234 143 237 123"/>
+        <path d="M65 149q-9 1-18 8m24 1-7 13" stroke="#262620" stroke-width="4" stroke-linecap="round"/>
+        <g transform="translate(143 108) rotate(-12)">
+          <path fill="#ff753e" d="M0-92 16-62 44-82 43-48 78-54 60-24 93-11 62 5 89 30 53 34 67 66 33 54 30 90 5 63-13 94-24 60-54 78-49 43-83 46-63 17-95 1-64-13-84-43-48-42-54-76-24-57Z"/>
+          <g fill="#23241f">
+            <ellipse cx="-18" cy="-9" rx="9" ry="19"/>
+            <ellipse cx="20" cy="-9" rx="9" ry="19"/>
+            <path d="M-26 23Q-1 46 26 19" stroke="#23241f" stroke-width="5" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+        <g transform="translate(220 21) rotate(16)" fill="#23241f">
+          <path d="M0 16C0 -7 39 -8 39 14C39 31 20 29 20 42" fill="none" stroke="#23241f" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="20" cy="58" r="5.6"/>
+        </g>
+      </svg>
+      ${shared ? '<h1 id="shared" dir="auto"></h1>' : "<h1>What do <em>you</em> think?</h1>"}
+      <p>${shared ? "Try it" : "Try one question"} without AI or Google.</p>
+      <button class="dark" id="begin">${shared ? "Answer privately" : "Start"}</button>
+    </div>`);
   if (shared) {
     el("shared").textContent = shared[1];
     el("begin").onclick = () => start(shared);

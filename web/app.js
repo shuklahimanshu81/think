@@ -230,7 +230,7 @@ function shareQ(d = q) {
   document.body.append(pop);
   let field = pop.querySelector("textarea");
   field.value =
-    "Try this without AI or search. Write or speak your answer, then take on a twist. Your response stays private.\n" +
+    "Try this without AI or Google. Your answer stays private.\n" +
     d[1] +
     "\n" +
     link;
