@@ -52,12 +52,28 @@ function home(topic = "") {
     observer.observe(more);
   }
 }
+// One ID per browser, shared by every tab.
+function visitorId() {
+  const id = localStorage.getItem("first-take-id") || crypto.randomUUID();
+  localStorage.setItem("first-take-id", id);
+  return id;
+}
+function identity() {
+  const headers = {};
+  try {
+    headers["x-visitor"] = visitorId();
+    headers["x-name"] = encodeURIComponent(
+      localStorage.getItem("visitorName") || "",
+    );
+  } catch {}
+  return headers;
+}
 const sent = new Set();
 function count(action) {
   if (sent.has(action) || location.pathname === "/stats") return;
   try {
-    const id = localStorage.getItem("first-take-id") || crypto.randomUUID();
-    localStorage.setItem("first-take-id", id);
+    if (localStorage.getItem("owner")) return;
+    const id = visitorId();
     sent.add(action);
     fetch("/api/event", {
       method: "POST",

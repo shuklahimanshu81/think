@@ -26,7 +26,7 @@ const faq = [
   ],
   [
     "Where does my writing go?",
-    "Autosave is on by default and stores writing as plain text in your browser and on the server, where database administrators can read it. You can turn it off. Voice recordings are not uploaded.",
+    "Autosave is on by default and stores writing as plain text in your browser and on the server, where the site owner can read it. You can turn it off. Voice recordings are not uploaded.",
   ],
 ];
 const escape = (s) =>

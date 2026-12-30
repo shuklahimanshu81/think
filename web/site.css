@@ -856,3 +856,19 @@ dialog a {
     column-gap: 14px;
   }
 }
+.save-info label.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.save-info label.name input {
+  width: 14rem;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 14px;
+}

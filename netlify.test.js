@@ -7,6 +7,7 @@ import { getStore } from "@netlify/blobs";
 import { BlobsServer } from "@netlify/blobs/server";
 import worker from "./worker/index.js";
 import { blobDB } from "./netlify/blob-db.js";
+import { report } from "./netlify/report.js";
 
 test("Netlify storage saves, opens, deletes and counts", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "blobs-"));
@@ -17,16 +18,16 @@ test("Netlify storage saves, opens, deletes and counts", async (t) => {
     await rm(directory, { recursive: true, force: true });
   });
   const url = "http://localhost:" + port;
-  const DB = blobDB(
-    getStore({
-      name: "test",
-      siteID: "site",
-      token: "t",
-      edgeURL: url,
-      uncachedEdgeURL: url,
-      consistency: "strong",
-    }),
-  );
+  const store = getStore({
+    name: "test",
+    siteID: "site",
+    token: "t",
+    edgeURL: url,
+    uncachedEdgeURL: url,
+    consistency: "strong",
+  });
+  const id = "12345678-1234-4234-8234-123456789012";
+  const DB = blobDB(store, { browser: id, name: "Asha" });
   const origin = "https://example.org";
   const call = (path, body) =>
     worker.fetch(
@@ -57,13 +58,15 @@ test("Netlify storage saves, opens, deletes and counts", async (t) => {
     content: content("newer"),
     updated: 3,
   });
+  const [person] = (await report(store)).people;
+  assert.equal(person.name, "Asha");
+  assert.equal(person.entries[0].text[0], "newer");
   assert.equal(
     (await call("/api/note", { action: "delete", token })).status,
     204,
   );
   assert.equal((await open()).status, 404);
 
-  const id = "12345678-1234-4234-8234-123456789012";
   for (const action of ["open", "wrote", "wrote", "finished"])
     assert.equal((await call("/api/event", { id, action })).status, 204);
   assert.deepEqual(await (await call("/api/stats")).json(), {

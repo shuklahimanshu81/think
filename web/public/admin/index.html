@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Owner dashboard</title>
+<style>
+body{font:15px/1.5 system-ui;max-width:760px;margin:0 auto;padding:24px;color:#191823}
+section{border:1px solid #ddd;border-radius:12px;padding:14px 18px;margin:14px 0}
+input,button{font:inherit;padding:8px 12px}
+p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+small{color:#666}
+</style>
+</head>
+<body>
+<h1>Owner dashboard</h1>
+<form id="login"><input type="password" id="key" placeholder="Admin key" autocomplete="current-password" required> <button>Open</button></form>
+<p id="status" role="status"></p>
+<div id="out"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+// Answers come from strangers: only ever insert them as text.
+function add(parent, tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+$("login").onsubmit = async (e) => {
+  e.preventDefault();
+  $("out").replaceChildren();
+  $("status").textContent = "Loading…";
+  const r = await fetch("/api/admin", { headers: { authorization: "Bearer " + $("key").value } });
+  if (!r.ok) {
+    $("status").textContent = r.status === 401 ? "Wrong key, or ADMIN_KEY isn’t set in Netlify." : "Could not load.";
+    return;
+  }
+  // This browser belongs to the owner: stop counting it as a visitor.
+  try { localStorage.setItem("owner", "1"); } catch {}
+  let mine = "";
+  try { mine = localStorage.getItem("first-take-id"); } catch {}
+  const people = (await r.json()).people.filter((p) => p.id !== mine);
+  const wrote = people.filter((p) => p.wrote || p.entries.length).length;
+  $("status").textContent = people.length + " people (not counting this browser) · " + wrote + " wrote something";
+  people.sort((a, b) => b.entries.length - a.entries.length || b.firstSeen.localeCompare(a.firstSeen));
+  for (const p of people) {
+    const box = add($("out"), "section", "");
+    add(box, "strong", p.name || "No name · " + p.id.slice(0, 8));
+    const did = ["wrote", "voice", "finished"].filter((k) => p[k]);
+    add(box, "p", (p.firstSeen ? "First visit " + new Date(p.firstSeen).toLocaleString() : "First visit not recorded") + (did.length ? " · " + did.join(", ") : " · only looked"));
+    for (const entry of p.entries) {
+      add(box, "small", new Date(entry.updated).toLocaleString());
+      if (entry.type === "answer") {
+        add(box, "p", "Q: " + entry.prompt[1] + "\nA: " + entry.text[0]);
+        if (entry.text[1]) add(box, "p", "Twist: " + entry.prompt[2] + "\nA: " + entry.text[1]);
+        if (entry.text[2]) add(box, "p", "Reflection: " + entry.text[2]);
+      } else add(box, "p", "Created a question: " + entry.text.filter(Boolean).join("\n"));
+    }
+  }
+};
+</script>
+</body>
+</html>

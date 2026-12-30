@@ -54,7 +54,7 @@ async function remote(entry, action) {
   const r = await fetch("/api/note", {
     signal: AbortSignal.timeout(10000),
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...identity() },
     body: JSON.stringify(
       action === "save"
         ? { action, token, content, updated }
@@ -139,8 +139,25 @@ function saveOptions() {
     (savingEnabled ? "On · Browser and server" : "Off · No new saves") +
     '</button></div><p class="save-info" id="saveInfo" ' +
     (savingEnabled ? "" : "hidden") +
-    ">Saved as plain text. Database admins can read drafts.</p>"
+    '>The site owner can read what you save.</p>' +
+    '<p class="save-info"><label class="name">Your name (optional, the owner sees it) <input maxlength="40" autocomplete="name" value="' +
+    savedName() +
+    '" onchange="saveName(this.value)"></label></p>'
   );
+}
+function savedName() {
+  try {
+    return (localStorage.getItem("visitorName") || "").replace(/[&<>"']/g, "");
+  } catch {
+    return "";
+  }
+}
+function saveName(name) {
+  try {
+    localStorage.setItem("visitorName", name.trim());
+  } catch {}
+  // Send the current draft again so it carries the new name.
+  if (currentEntry) trackWriting();
 }
 function changeSaving(enabled) {
   flushWriting();
@@ -161,7 +178,7 @@ function resetWriting() {
 async function notebook() {
   if (!leave()) return;
   show(
-    '<article><h2>My notebook</h2><p>Only this browser profile lists your entries. Database admins can read saved writing. Voice stays on your device.</p><div id="entries">Opening…</div></article>',
+    '<article><h2>My notebook</h2><p>Only this browser profile lists your entries. The site owner can read saved writing. Voice stays on your device.</p><div id="entries">Opening…</div></article>',
   );
   const list = el("entries");
   try {
