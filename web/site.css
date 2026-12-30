@@ -124,6 +124,7 @@ footer {
 }
 .create {
   gap: 0;
+  white-space: nowrap;
 }
 .create span:first-child {
   font-size: 22px;
@@ -131,7 +132,7 @@ footer {
   margin-right: 6px;
 }
 .wide {
-  white-space: pre;
+  margin-left: 0.3em;
 }
 footer {
   border-top: 1px solid var(--line);

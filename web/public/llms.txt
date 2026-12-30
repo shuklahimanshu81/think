@@ -1,0 +1,18 @@
+# Original Thoughts Only
+
+> A free thinking exercise: answer one open question without AI or Google, then see if a twist changes your mind. 140 questions, no sign-up.
+
+## How it works
+
+1. Pick a question from seven topics.
+2. Write or speak your own answer, without AI or Google.
+3. Answer a twist that changes one detail.
+4. Review both answers. There is no score.
+
+## Privacy
+
+Autosave is on by default and stores writing as plain text in the browser and on the server. It can be turned off. Voice recordings are not uploaded.
+
+## Links
+
+- [Start a question](https://originalthoughts.netlify.app/)

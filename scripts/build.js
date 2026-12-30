@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync as read, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync as read, writeFileSync } from "node:fs";
 let html = read("web/index.html", "utf8");
 html = html.replace(
   /<link rel="stylesheet" href="site.css"\s*\/?>/,
@@ -9,6 +9,23 @@ for (const name of ["notebook", "art", "questions", "feed", "app"])
     '<script src="' + name + '.js"></script>',
     () => "<script>" + read("web/" + name + ".js", "utf8") + "</script>",
   );
+const { topics } = new Function(
+  read("web/questions.js", "utf8") + "; return { topics };",
+)();
+const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const intro =
+  "<h1>Let’s get you thinking.</h1><p>Original Thoughts Only is a free private thinking exercise. Choose a question, write or speak your own answer without AI or Google, then respond to a twist that changes one detail. There’s no score and no sign-up.</p>";
+const list = Object.entries(topics)
+  .map(
+    ([topic, cards]) =>
+      "<h2>" +
+      escape(topic) +
+      " questions</h2><ul>" +
+      cards.map(([q]) => "<li>" + escape(q) + "</li>").join("") +
+      "</ul>",
+  )
+  .join("");
+html = html.replace("<!--static-->", () => intro + list);
 writeFileSync(
   "dist/server/index.js",
   "const page=" +
@@ -18,6 +35,7 @@ writeFileSync(
 );
 // Static copy of the page for Netlify, which has no signed-in visitor scope.
 mkdirSync("dist/public", { recursive: true });
+cpSync("web/public", "dist/public", { recursive: true });
 writeFileSync(
   "dist/public/index.html",
   html.replace("__NOTEBOOK_SCOPE__", "guest"),
