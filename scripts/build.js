@@ -1,4 +1,5 @@
 import { cpSync, mkdirSync, readFileSync as read, writeFileSync } from "node:fs";
+import { buildPages } from "./pages.js";
 let html = read("web/index.html", "utf8");
 html = html.replace(
   /<link rel="stylesheet" href="site.css"\s*\/?>/,
@@ -38,5 +39,11 @@ mkdirSync("dist/public", { recursive: true });
 cpSync("web/public", "dist/public", { recursive: true });
 writeFileSync(
   "dist/public/index.html",
-  html.replace("__NOTEBOOK_SCOPE__", "guest"),
+  html
+    .replace("__NOTEBOOK_SCOPE__", "guest")
+    .replace(
+      '<a href="/stats">Participation</a>\n    </footer>',
+      '<a href="/questions/">Topics</a>\n      <a href="/stats">Participation</a>\n    </footer>',
+    ),
 );
+buildPages(topics);
