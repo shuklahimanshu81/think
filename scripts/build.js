@@ -15,7 +15,7 @@ const { topics } = new Function(
 )();
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const intro =
-  "<h1>Let’s get you thinking.</h1><p>Original Thoughts Only is a free private thinking exercise. Choose a question, write or speak your own answer without AI or Google, then respond to a twist that changes one detail. There’s no score and no sign-up.</p>";
+  "<h1>Let’s get you thinking.</h1><p>Your own answer, not one borrowed from a post, a friend, Google or AI.</p><p>Original Thoughts Only is a free private thinking exercise. Choose a question, write or speak your own answer, then respond to a twist that changes one detail. There’s no score and no sign-up.</p>";
 const list = Object.entries(topics)
   .map(
     ([topic, cards]) =>

@@ -4,8 +4,20 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const site = "https://originalthoughts.netlify.app";
 const faq = [
   [
-    "What is Original Thoughts Only?",
-    "A free thinking exercise. You answer an open question without AI or Google, then respond to a twist that changes one detail.",
+    "What’s a borrowed thought?",
+    "It’s an opinion you repeat without having worked it out yourself. A reel tells you a film is overrated. A friend is sure about some news story. You ask AI what to think about a career choice. A day later you’re saying it as if it were yours.",
+  ],
+  [
+    "How can you tell?",
+    "Ask “why do I think that?” or change one detail. If you have no reason of your own, or can’t say whether the change matters, you were probably holding someone else’s view.",
+  ],
+  [
+    "Is borrowing bad?",
+    "No. Everyone learns from other people. Just think first, then read, ask and compare. That way you can tell what changed your mind.",
+  ],
+  [
+    "What happens here?",
+    "You answer a question in your own words. Then one detail changes, and you see whether your answer holds.",
   ],
   ["Is it free? Do I need an account?", "It is free and there is no sign-up."],
   [

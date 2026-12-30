@@ -46,10 +46,10 @@ test("landing offers a playable card and shuffle", async () => {
   assert.notEqual($("#play b").textContent, first);
   assert.equal(
     $(".intro p").textContent,
-    "Try one question without AI or Google.",
+    "Your own answer, not one borrowed from a post, a friend, Google or AI.",
   );
   assert.equal($("#begin").textContent, "All questions");
-  assert.match(main.textContent, /without AI or Google/);
+  assert.match(main.textContent, /borrowed from/);
   const current = $("#play b").textContent;
   $("#try").click();
   assert.equal($("#prompt").textContent, current);

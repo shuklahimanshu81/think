@@ -103,7 +103,7 @@ function landing(shared) {
 <div class="hero">
   <div class="intro">
     <h1>Let’s get you <br><em>thinking.<svg class="underline" viewBox="0 0 360 32" preserveAspectRatio="none" aria-hidden="true"><path d="M3 18C81 0 249 -5 356 12C241 6 140 9 80 19C158 12 228 12 266 18C209 16 136 22 62 28Q41 28 56 19L89 11Z" fill="currentColor"/></svg></em></h1>
-    <p>Try one question without AI or Google.</p>
+    <p>Your own answer, not one borrowed from a post, a friend, Google or AI.</p>
   </div>
   <div class="stage">
     <div class="stack">

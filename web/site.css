@@ -525,6 +525,13 @@ dialog h2 {
   font-size: 2rem;
   margin: 0 0 14px;
 }
+dialog h3 {
+  margin: 18px 0 4px;
+  font-size: 1rem;
+}
+dialog h3 + p {
+  margin-top: 0;
+}
 dialog a {
   text-decoration: underline;
 }

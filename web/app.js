@@ -187,7 +187,7 @@ function shareQ(d = q) {
   let pop = document.createElement("dialog");
   pop.style = "width:min(90vw,480px);border-radius:18px";
   pop.innerHTML =
-    '<h2>Share a challenge</h2><p>Only people with site access can open this link.</p><textarea aria-label="Invitation" readonly></textarea><div class=row><button class=dark>Copy invite</button><button>Close</button></div>';
+    '<h2>Share a challenge</h2><textarea aria-label="Invitation" readonly></textarea><div class=row><button class=dark>Copy invite</button><button>Close</button></div>';
   document.body.append(pop);
   let field = pop.querySelector("textarea");
   field.value =
