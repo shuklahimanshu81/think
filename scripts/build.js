@@ -1,9 +1,15 @@
 import { cpSync, mkdirSync, readFileSync as read, writeFileSync } from "node:fs";
 import { buildPages } from "./pages.js";
+import { statementsScript } from "./statements.js";
 let html = read("web/index.html", "utf8");
 html = html.replace(
   /<link rel="stylesheet" href="site.css"\s*\/?>/,
   () => "<style>" + read("web/site.css", "utf8") + "</style>",
+);
+const statements = statementsScript();
+html = html.replace(
+  '<script src="questions.js"></script>',
+  () => "<script>" + statements + '</script><script src="questions.js"></script>',
 );
 for (const name of ["notebook", "art", "questions", "feed", "app"])
   html = html.replace(
@@ -11,7 +17,7 @@ for (const name of ["notebook", "art", "questions", "feed", "app"])
     () => "<script>" + read("web/" + name + ".js", "utf8") + "</script>",
   );
 const { topics } = new Function(
-  read("web/questions.js", "utf8") + "; return { topics };",
+  statements + read("web/questions.js", "utf8") + "; return { topics };",
 )();
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const intro =
@@ -22,7 +28,9 @@ const list = Object.entries(topics)
       "<h2>" +
       escape(topic) +
       " questions</h2><ul>" +
-      cards.map(([q]) => "<li>" + escape(q) + "</li>").join("") +
+      cards
+        .slice(0, 20)
+        .map(([q]) => "<li>" + escape(q) + "</li>").join("") +
       "</ul>",
   )
   .join("");

@@ -157,4 +157,6 @@ const topics = {
 ]
 };
 const themes=Object.keys(topics);
+// Statements come first in each topic, followed by the original questions.
+for (const name of themes) topics[name]=[...statements[name],...topics[name]];
 const deck=Array.from({length:topics[themes[0]].length},(_,i)=>themes.map((name,art)=>[name,...topics[name][i],art])).flat();

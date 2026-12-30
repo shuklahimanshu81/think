@@ -38,7 +38,7 @@ function start(d) {
 function step(n) {
   flushWriting();
   show(
-    `<article><div class=row><span class=tag>${n ? "The twist" : "Your first take"}</span><button onclick="shareQ()">Share question</button></div><p id=prev></p><h2 id=prompt></h2>${saveOptions()}<textarea maxlength="5000" autocomplete=off aria-label="Your answer" id=ans placeholder="Write in any language…"></textarea><div id=clip></div><div class=row><button id=mic onclick="record(${n})">● Record voice</button><button id=next class=dark onclick="advance(${n})">${n ? "Review my thoughts" : "Reveal the twist"}</button></div><p role=status id=msg></p><a href="index.html">Choose another question</a></article>`,
+    `<article><div class=row><span class=tag>${n ? "The twist" : "Your first take"}</span><button onclick="shareQ()">Share question</button></div><p id=prev></p><h2 id=prompt></h2>${saveOptions()}<textarea maxlength="5000" autocomplete=off aria-label="Your answer" id=ans placeholder="${q[n + 1].endsWith("?") ? "Write in any language…" : "Agree, disagree or not sure? Say why, in any language…"}"></textarea><div id=clip></div><div class=row><button id=mic onclick="record(${n})">● Record voice</button><button id=next class=dark onclick="advance(${n})">${n ? "Review my thoughts" : "Reveal the twist"}</button></div><p role=status id=msg></p><a href="index.html">Choose another question</a></article>`,
   );
   el("prompt").textContent = q[n + 1];
   if (n) el("prev").textContent = q[1];

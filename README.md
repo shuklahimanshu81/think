@@ -35,6 +35,6 @@ A random per-entry access token is kept separate from analytics. The server scop
 
 ## Questions
 
-The 140 independently written prompts in web/questions.js each have a specific follow-up. Filter by seven themes or scroll through all 140 before they repeat. The opening card rotates on each visit. No AI service or API key is needed.
+There are 1,141 prompts, each with a specific follow-up: 1,001 take-a-side statements in web/statements/ and 140 open questions in web/questions.js. Filter by seven themes or scroll through all of them before they repeat. The opening card rotates on each visit. No AI service or API key is needed.
 
 Inspired by [Feifei’s essay on borrowed opinions](https://feifeiwrites.substack.com/p/you-share-other-peoples-thoughts).

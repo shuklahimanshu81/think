@@ -64,8 +64,9 @@ test("start, scroll, write, twist, review and clear", async () => {
     new Set(
       [...w.document.querySelectorAll(".card b")].map((x) => x.textContent),
     ).size,
-    140,
+    144,
   );
+  assert.equal(w.eval("new Set(deck.map((card) => card[1])).size"), 1141);
   $(".card").click();
   $("#ans").value = "pata nahi";
   $("#next").click();

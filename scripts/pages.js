@@ -84,7 +84,7 @@ ${json(data)}
     );
   }
   for (const { name, cards, path } of pages) {
-    const title = `${cards.length} ${name.toLowerCase()} questions to make you think`;
+    const title = `${cards.length} ${name.toLowerCase()} questions and statements to make you think`;
     write(
       path,
       title + " · Original Thoughts Only",
