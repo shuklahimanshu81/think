@@ -13,7 +13,10 @@ const DB = {
     const s = db.prepare(sql);
     return {
       first: () => s.get(),
-      bind: (...args) => ({ run: () => s.run(...args) }),
+      bind: (...args) => ({
+        run: () => s.run(...args),
+        first: () => s.get(...args),
+      }),
     };
   },
 };

@@ -1,6 +1,10 @@
 import { readFileSync as read, writeFileSync } from "node:fs";
 let html = read("web/index.html", "utf8");
-for (const name of ["feed", "app"])
+html = html.replace(
+  /<link rel="stylesheet" href="site.css"\s*\/?>/,
+  () => "<style>" + read("web/site.css", "utf8") + "</style>",
+);
+for (const name of ["notebook", "art", "feed", "app"])
   html = html.replace(
     '<script src="' + name + '.js"></script>',
     () => "<script>" + read("web/" + name + ".js", "utf8") + "</script>",

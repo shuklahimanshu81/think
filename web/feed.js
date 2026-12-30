@@ -133,17 +133,17 @@ function home() {
   function append() {
     for (let i = 0; i < 12; i++) {
       const card = items.next().value,
-        [c, t, x, b, s] = card;
+        index = deck.findIndex((d) => d[3] === card[3]);
       const button = document.createElement("button");
       button.className = "card";
-      button.style.background = b;
+      button.style.background = colours[index];
       button.innerHTML =
         "<span class=tag>" +
-        c +
-        '</span><svg aria-hidden=true viewBox="0 0 100 90"><text x="50" y="74" text-anchor="middle" font-size="82" fill="#222">' +
-        s +
-        "</text></svg><b>" +
-        t +
+        card[0] +
+        "</span>" +
+        drawing(index) +
+        "<b>" +
+        card[1] +
         "</b>";
       button.onclick = () => start(card);
       cards.append(button);
@@ -209,30 +209,62 @@ async function stats() {
 }
 function landing(shared) {
   show(`
-    <div class="hero">
-      <svg class="art" viewBox="0 0 300 220" aria-hidden="true">
-        <ellipse cx="148" cy="208" rx="58" ry="5" fill="#e6e3da"/>
-        <path fill="#b4a5f9" d="M47 58Q50 84 72 88Q49 91 47 117Q44 91 22 88Q44 85 47 58M237 123Q240 143 256 145Q239 149 237 168Q234 149 218 145Q234 143 237 123"/>
-        <path d="M65 149q-9 1-18 8m24 1-7 13" stroke="#262620" stroke-width="4" stroke-linecap="round"/>
-        <g transform="translate(143 108) rotate(-12)">
-          <path fill="#ff753e" d="M0-92 16-62 44-82 43-48 78-54 60-24 93-11 62 5 89 30 53 34 67 66 33 54 30 90 5 63-13 94-24 60-54 78-49 43-83 46-63 17-95 1-64-13-84-43-48-42-54-76-24-57Z"/>
-          <g fill="#23241f">
-            <ellipse cx="-18" cy="-9" rx="9" ry="19"/>
-            <ellipse cx="20" cy="-9" rx="9" ry="19"/>
-            <path d="M-26 23Q-1 46 26 19" stroke="#23241f" stroke-width="5" stroke-linecap="round" fill="none"/>
-          </g>
-        </g>
-        <g transform="translate(220 21) rotate(16)" fill="#23241f">
-          <path d="M0 16C0 -7 39 -8 39 14C39 31 20 29 20 42" fill="none" stroke="#23241f" stroke-width="9" stroke-linecap="round"/>
-          <circle cx="20" cy="58" r="5.6"/>
-        </g>
-      </svg>
-      ${shared ? '<h1 id="shared" dir="auto"></h1>' : "<h1>What do <em>you</em> think?</h1>"}
-      <p>${shared ? "Try it" : "Try one question"} without AI or Google.</p>
-      <button class="dark" id="begin">${shared ? "Answer privately" : "Start"}</button>
-    </div>`);
-  if (shared) {
-    el("shared").textContent = shared[1];
-    el("begin").onclick = () => start(shared);
-  } else el("begin").onclick = home;
+<div class="hero">
+  <div class="intro">
+    <h1>Let’s get you <br><em>thinking.<svg class="underline" viewBox="0 0 360 32" preserveAspectRatio="none" aria-hidden="true"><path d="M3 18C81 0 249 -5 356 12C241 6 140 9 80 19C158 12 228 12 266 18C209 16 136 22 62 28Q41 28 56 19L89 11Z" fill="currentColor"/></svg></em></h1>
+    <p>Try one question without AI or Google.</p>
+  </div>
+  <div class="stage">
+    <div class="stack">
+      <svg class="doodle" viewBox="0 0 60 65" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M9 30 18 4M22 39 46 16M30 52 55 45"/></svg>
+      <div class="featured">
+        <div class="rail"><span class="tag" id="topic"></span>${shared ? "" : '<button class="shuffle" aria-label="Shuffle question" title="Shuffle question">' + shuffleIcon + "</button>"}</div>
+        <button class="face" id="play" aria-live="polite"></button>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="dark" id="try">${shared ? "Answer privately" : "Try this one"}</button>
+    <button class="plain" id="begin">${gridIcon}All questions</button>
+  </div>
+</div>`);
+  const cards = streamDeck();
+  // Cycle through the featured cards on return visits without logging the choice.
+  if (!shared)
+    try {
+      const position = Number(localStorage.getItem("nextCard") || 0);
+      if (
+        Number.isInteger(position) &&
+        position > 0 &&
+        position < deck.length
+      ) {
+        for (let n = 0; n < position; n++) cards.next();
+      }
+      localStorage.setItem(
+        "nextCard",
+        String(((position || 0) + 1) % deck.length),
+      );
+    } catch {}
+  function deal() {
+    const card = shared || cards.next().value;
+    const index = shared ? 0 : deck.findIndex((d) => d[3] === card[3]);
+    el("topic").textContent = shared ? "Shared question" : card[0];
+    el("play").innerHTML = drawing(index) + '<b dir="auto"></b>';
+    const question = el("play").lastElementChild;
+    if (shared) question.id = "shared";
+    question.textContent = card[1];
+    const front = m.querySelector(".featured");
+    front.style.setProperty("--tint", colours[index]);
+    el("try").onclick = el("play").onclick = () => start(card);
+  }
+  deal();
+  if (!shared)
+    m.querySelector(".shuffle").onclick = () => {
+      deal();
+      const front = m.querySelector(".featured");
+      front.classList.remove("flip");
+      void front.offsetWidth;
+      front.classList.add("flip");
+    };
+  el("begin").onclick = home;
 }

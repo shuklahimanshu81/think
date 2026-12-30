@@ -5,3 +5,8 @@ export const visits = sqliteTable("visits", {
   voice: integer("voice").notNull().default(0),
   finished: integer("finished").notNull().default(0),
 });
+export const notes = sqliteTable("notes", {
+  id: text("id").primaryKey(),
+  sealed: text("sealed").notNull(),
+  updated: integer("updated").notNull(),
+});

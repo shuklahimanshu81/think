@@ -57,6 +57,7 @@ let q,
   stream,
   rev = 0;
 function clearAll() {
+  resetWriting();
   rev++;
   if (rec?.state === "recording") rec.stop();
   stream?.getTracks().forEach((t) => t.stop());
@@ -66,9 +67,10 @@ function clearAll() {
 }
 function leave() {
   if (
-    q &&
-    m.querySelector("article") &&
-    !confirm("Leave and clear your private answers?")
+    (answers.some((a) => a.url) ||
+      rec?.state === "recording" ||
+      (!savingEnabled && m.querySelector("textarea"))) &&
+    !confirm("Leave this page? Recordings and unsaved writing will be lost.")
   )
     return false;
   clearAll();
@@ -85,13 +87,15 @@ function start(d) {
   step(0);
 }
 function step(n) {
+  flushWriting();
   show(
-    `<article><div class=row><span class=tag>${n ? "The twist" : "Your first take"}</span><button onclick="shareQ()">Share question</button></div><p id=prev></p><h2 id=prompt></h2><p>${n ? "What stays the same? What changes, and why?" : "Try it without AI or search. A rough idea is enough."}</p><textarea autocomplete=off aria-label="Your answer" id=ans placeholder="Write in any language…"></textarea><div id=clip></div><div class=row><button id=mic onclick="record(${n})">● Record voice</button><button id=next class=dark onclick="advance(${n})">${n ? "Review my thoughts" : "Reveal the twist"}</button></div><p role=status id=msg></p><a href="index.html">Choose another question</a></article>`,
+    `<article><div class=row><span class=tag>${n ? "The twist" : "Your first take"}</span><button onclick="shareQ()">Share question</button></div><p id=prev></p><h2 id=prompt></h2><p>${n ? "What stays the same? What changes, and why?" : "Try it without AI or search. A rough idea is enough."}</p>${saveOptions()}<textarea maxlength="5000" autocomplete=off aria-label="Your answer" id=ans placeholder="Write in any language…"></textarea><div id=clip></div><div class=row><button id=mic onclick="record(${n})">● Record voice</button><button id=next class=dark onclick="advance(${n})">${n ? "Review my thoughts" : "Reveal the twist"}</button></div><p role=status id=msg></p><a href="index.html">Choose another question</a></article>`,
   );
   el("prompt").textContent = q[n + 1];
   if (n) el("prev").textContent = q[1];
   answers[n] = {};
   el("ans").oninput = (e) => {
+    trackWriting();
     if (/[\p{L}\p{N}]/u.test(e.target.value)) count("wrote");
   };
   m.querySelector("a").onclick = (e) => {
@@ -162,11 +166,18 @@ function advance(n) {
       "Unsure? Name one thing you’d need to know, or try a first guess.";
     return;
   }
+  trackWriting();
   if (!n) return step(1);
   count("finished");
+  review();
+  trackWriting();
+  flushWriting();
+}
+function review() {
   show(
-    '<article><span class=tag>Private review</span><h2>What did you notice?</h2><div id=results></div><textarea id=note aria-label="Reflection" placeholder="One assumption I made was… (optional)"></textarea><div class=row><button id=save>Download text</button><button class=dark onclick="clearAll();q=null;home()">Finish & clear</button></div></article>',
+    `<article><span class=tag>Private review</span><h2>What did you notice?</h2><div id=results></div>${saveOptions()}<textarea autocomplete=off maxlength="5000" id=note aria-label="Reflection" placeholder="One assumption I made was… (optional)"></textarea><div class=row><button id=save>Download text</button><button class=dark onclick="clearAll();q=null;home()">Finish</button></div></article>`,
   );
+  el("note").oninput = trackWriting;
   answers.forEach((v, i) => {
     let box = document.createElement("aside");
     box.textContent = q[i + 1] + "\n\n" + v.txt;
@@ -193,7 +204,7 @@ function advance(n) {
         { type: "text/plain" },
       ),
     );
-    l.download = "First Take.txt";
+    l.download = "Get Thinking.txt";
     l.click();
     setTimeout(() => URL.revokeObjectURL(l.href), 3000);
   };
@@ -201,8 +212,9 @@ function advance(n) {
 function createQ() {
   if (!leave()) return;
   show(
-    '<article><h2>Challenge a friend</h2><p>Only the question and twist go in the link. Answers stay private.</p><label for=question>Your question</label><textarea maxlength=220 id=question></textarea><label for=twist>Twist (optional)</label><input maxlength=180 id=twist placeholder="Change one detail…"><button class=dark id=make>Create link</button><p role=status id=msg></p></article>',
+    `<article><h2>Challenge a friend</h2><p>Only the question and twist go in the link. Answers stay private.</p>${saveOptions()}<label for=question>Your question</label><textarea maxlength=220 id=question></textarea><label for=twist>Twist (optional)</label><input maxlength=180 id=twist placeholder="Change one detail…"><button class=dark id=make>Create link</button><p role=status id=msg></p></article>`,
   );
+  el("question").oninput = el("twist").oninput = trackWriting;
   el("make").onclick = () => {
     let t = el("question").value.trim();
     if (t.length < 5) {
@@ -230,7 +242,7 @@ function shareQ(d = q) {
   document.body.append(pop);
   let field = pop.querySelector("textarea");
   field.value =
-    "Try this without AI or Google. Your answer stays private.\n" +
+    "Let’s get you thinking. Try this without AI or Google.\n" +
     d[1] +
     "\n" +
     link;
